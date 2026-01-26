@@ -1,26 +1,70 @@
 ---
 title: "week1-lab"
+author: "Emily Wapman"
 format: html
 editor: visual
 ---
 
-## Quarto
-
-Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see <https://quarto.org>.
-
-## Running Code
-
-When you click the **Render** button a document will be generated that includes both content and the output of embedded code. You can embed code like this:
-
 ```{r}
-1 + 1
+# Read in libraries
+library(here)
+library(tidyverse)
+library(janitor)
+
+# Read in data
+stressor <- read_csv(here("week1/data", "stressor.csv"))
+
 ```
 
-You can add options to executable code like this
-
 ```{r}
-#| echo: false
-2 * 2
+# Data exploration
+class(stressor)
+dim(stressor)
 ```
 
-The `echo: false` option disables the printing of code (only output is displayed).
+```{r}
+# Remove all special characters in state and stressor cols, convert to snake_case
+stressor_clean <- stressor |> 
+  mutate(state = str_remove_all(state, "[^a-zA-Z]")) |> 
+  mutate(stressor = str_remove_all(stressor, "[^a-zA-Z]")) |> 
+  clean_names() |> 
+  mutate(year = as.numeric(year))
+```
+
+```{r}
+#Check class of year
+class(stressor_clean$year)
+
+```
+
+
+```{r}
+# Pivot data to make it tidy
+
+stressor_clean_longer <- stressor_clean |>
+  pivot_longer(cols = c("january_march", 
+                        "april_june", 
+                        "july_september", 
+                        "october_december"),
+              names_to = "month",
+              values_to = "stress_percentage") 
+
+```
+
+```{r}
+# Make a column with quarter 
+stressor_clean_longer |> 
+  mutate(quarter = case_when(months == "january_march" ~ 1,
+                             "april_june" ~ 2,
+                             "july_september" ~ 3,
+                             "october_december" ~ 4))
+
+
+```
+
+
+
+
+
+
+
